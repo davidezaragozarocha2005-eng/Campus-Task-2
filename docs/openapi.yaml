@@ -1,0 +1,67 @@
+openapi: 3.0.3
+info:
+  title: Campus Task API
+  version: 1.0.0
+  description: Especificación técnica de endpoints CRUD, autenticación institucional y verificación 2FA para Campus Task.
+servers:
+  - url: https://firestore.googleapis.com/v1/projects/campustask-acc97/databases/(default)/documents
+    description: Cloud Firestore (CampusTask)
+components:
+  securitySchemes:
+    BearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+paths:
+  /tasks:
+    get:
+      summary: Listar publicaciones y micro-tareas
+      security:
+        - BearerAuth: []
+      responses:
+        "200":
+          description: Lista de publicaciones obtenida correctamente
+        "401":
+          description: Token inválido o ausente
+    post:
+      summary: Crear una nueva publicación (Tarea, Evento, Objeto perdido o Aviso)
+      security:
+        - BearerAuth: []
+      responses:
+        "201":
+          description: Publicación creada en Cloud Firestore
+        "400":
+          description: Datos inválidos o bloqueados por moderación
+        "401":
+          description: No autorizado
+  /tasks/{taskId}:
+    patch:
+      summary: Actualizar estado, likes, reportes o comentarios
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: taskId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Publicación actualizada
+        "404":
+          description: Publicación no encontrada
+    delete:
+      summary: Eliminar publicación (solo autor o rol Administrador/Coordinador/TI)
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: taskId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Publicación eliminada
+        "403":
+          description: Permisos insuficientes
